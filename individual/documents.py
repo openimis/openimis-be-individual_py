@@ -54,7 +54,6 @@ if 'opensearch_reports' in apps.app_configs:
                     items[new_key] = v
             return items
 
-
     class GroupIndividualDocument(BaseSyncDocument):
         DASHBOARD_NAME = 'Group'
 
@@ -110,7 +109,6 @@ if 'opensearch_reports' in apps.app_configs:
                 else:
                     items[new_key] = v
             return items
-
 
     class IndividualDataSourceDocument(BaseSyncDocument):
         DASHBOARD_NAME = 'DataUpdates'
