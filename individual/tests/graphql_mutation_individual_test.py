@@ -18,27 +18,23 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         super().setUpClass()
 
     def test_create_individual_general_permission(self):
-        query_str = f'''
-            mutation {{
+        query_str = '''
+            mutation {
               createIndividual(
-                input: {{
+                input: {
                   firstName: "Alice"
                   lastName: "Foo"
                   dob: "2020-02-20"
-                }}
-              ) {{
+                }
+              ) {
                 clientMutationId
                 internalId
-              }}
-            }}
+              }
+            }
         '''
 
         # Anonymous User has no permission
-        response = self.query(query_str)
-
-        content = json.loads(response.content)
-        id = content['data']['createIndividual']['internalId']
-        self.assert_mutation_error(id, _('mutation.authentication_required'))
+        self.assert_unauthenticated(self.query(query_str))
 
         # IMIS admin can do everything
         response = self.query(
@@ -76,10 +72,6 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # SP officer B cannot create individual for district A
-        response = self.query(query_str)
-        content = json.loads(response.content)
-        internal_id = content['data']['createIndividual']['internalId']
-        self.assert_mutation_error(internal_id, _('mutation.authentication_required'))
         response = self.query(
             query_str,
             headers={"HTTP_AUTHORIZATION": f"Bearer {self.dist_b_user_token}"}
@@ -138,11 +130,7 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # Anonymous User has no permission
-        response = self.query(query_str)
-
-        content = json.loads(response.content)
-        id = content['data']['updateIndividual']['internalId']
-        self.assert_mutation_error(id, _('mutation.authentication_required'))
+        self.assert_unauthenticated(self.query(query_str))
 
         # IMIS admin can do everything
         response = self.query(
@@ -184,10 +172,6 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # SP officer B cannot update individual for district A
-        response = self.query(query_str)
-        content = json.loads(response.content)
-        internal_id = content['data']['updateIndividual']['internalId']
-        self.assert_mutation_error(internal_id, _('mutation.authentication_required'))
         response = self.query(
             query_str,
             headers={"HTTP_AUTHORIZATION": f"Bearer {self.dist_b_user_token}"}
@@ -327,7 +311,6 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
             f'{self.village_a.code} {self.village_a.name}'
         )
 
-
     def test_delete_individual_general_permission(self):
         individual1 = create_individual(self.admin_user.username)
         individual2 = create_individual(self.admin_user.username)
@@ -345,11 +328,7 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # Anonymous User has no permission
-        response = self.query(query_str)
-
-        content = json.loads(response.content)
-        id = content['data']['deleteIndividual']['internalId']
-        self.assert_mutation_error(id, _('mutation.authentication_required'))
+        self.assert_unauthenticated(self.query(query_str))
 
         # Health Enrollment Officier (role=1) has no permission
         response = self.query(
@@ -384,11 +363,7 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # Anonymous User has no permission
-        response = self.query(query_str)
-
-        content = json.loads(response.content)
-        id = content['data']['undoDeleteIndividual']['internalId']
-        self.assert_mutation_error(id, _('mutation.authentication_required'))
+        self.assert_unauthenticated(self.query(query_str))
 
         # Health Enrollment Officier (role=1) has no permission
         response = self.query(
@@ -408,13 +383,12 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         id = content['data']['undoDeleteIndividual']['internalId']
         self.assert_mutation_success(id)
 
-
     def test_delete_individual_row_security(self):
         individual_a1 = create_individual(
             self.admin_user.username,
             payload_override={'location': self.village_a},
         )
-        individual_a2 = create_individual(
+        create_individual(
             self.admin_user.username,
             payload_override={'location': self.village_a},
         )
@@ -436,10 +410,6 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # SP officer B cannot delete individual for district A
-        response = self.query(query_str)
-        content = json.loads(response.content)
-        internal_id = content['data']['deleteIndividual']['internalId']
-        self.assert_mutation_error(internal_id, _('mutation.authentication_required'))
         response = self.query(
             query_str,
             headers={"HTTP_AUTHORIZATION": f"Bearer {self.dist_b_user_token}"}
@@ -509,10 +479,6 @@ class IndividualGQLMutationTest(IndividualGQLTestCase):
         '''
 
         # SP officer B cannot undelete individual for district A
-        response = self.query(query_str)
-        content = json.loads(response.content)
-        internal_id = content['data']['undoDeleteIndividual']['internalId']
-        self.assert_mutation_error(internal_id, _('mutation.authentication_required'))
         response = self.query(
             query_str,
             headers={"HTTP_AUTHORIZATION": f"Bearer {self.dist_b_user_token}"}
